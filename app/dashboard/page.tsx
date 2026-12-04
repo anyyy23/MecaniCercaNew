@@ -1,9 +1,15 @@
-export default function Dashboard() {
+import type { Metadata } from "next";
+import Dashboard from "./Dashboard";
+import ProtectedRoute from "@/components/ProtectedRoute";
+
+export const metadata: Metadata = {
+  title: "MecaniCerca - Dashboard",
+};
+
+export default function DashboardPage() {
   return (
-    <main className="min-h-screen flex items-center justify-center">
-      <h1 className="text-3xl font-bold text-black">
-        ¡Bienvenid@ a MecaniCerca!
-      </h1>
-    </main>
+    <ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>
   );
 }
