@@ -5,6 +5,9 @@ import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import Image from "next/image";
+import Link from "next/link";
+
 import {
   actualizarServicio,
   categoriasServicio,
@@ -35,6 +38,7 @@ const fieldClass =
 
 export default function Dashboard() {
   const router = useRouter();
+  const userEmail = auth.currentUser?.email ?? "Administrador";
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [services, setServices] = useState<Servicio[]>([]);
@@ -203,15 +207,29 @@ export default function Dashboard() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold text-gray-900">
-              ¡Bienvenid@ a MecaniCerca!
-            </h1>
-            <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-900">
+            <Link href="/" className="flex items-center gap-2.5">
+              <Image
+                src="/img/mecani logo.png"
+                alt="MecaniCerca"
+                width={36}
+                height={36}
+                className="h-9 w-9 object-contain"
+              />
+              <span className="text-lg font-extrabold tracking-tight">
+                <span className="text-black">Mecani</span>
+                <span className="text-blue-900">Cerca</span>
+              </span>
+            </Link>
+            <span className="hidden rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-900 sm:inline-block">
               Panel de servicios
             </span>
           </div>
 
           <div className="flex items-center gap-3">
+            <span className="hidden text-xs font-medium text-gray-600 md:inline">
+              {userEmail}
+            </span>
+
             <button
               type="button"
               onClick={() => openDrawer()}
