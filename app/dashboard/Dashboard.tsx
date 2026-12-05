@@ -9,6 +9,7 @@ import {
   actualizarServicio,
   categoriasServicio,
   crearServicio,
+  eliminarServicio,
   type Servicio,
 } from "./servicios";
 
@@ -35,6 +36,7 @@ const fieldClass =
 export default function Dashboard() {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [services, setServices] = useState<Servicio[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -45,6 +47,7 @@ export default function Dashboard() {
   const [editForm, setEditForm] = useState(emptyForm);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string>();
   const [message, setMessage] = useState("");
   const drawer = useRef<HTMLDialogElement>(null);
 
@@ -52,12 +55,14 @@ export default function Dashboard() {
   const form = isEditing ? editForm : createForm;
   const setForm = isEditing ? setEditForm : setCreateForm;
 
-  const visibleServices = services.filter(({ nombre, categoria, ubicacion, telefono, id }) =>
-    [nombre, categoria, ubicacion, telefono, id]
+  const visibleServices = services.filter(({ nombre, categoria, ubicacion, telefono, id }) => {
+    const matchesCategory = !selectedCategory || categoria === selectedCategory;
+    const matchesQuery = [nombre, categoria, ubicacion, telefono, id]
       .join(" ")
       .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
+      .includes(query.trim().toLowerCase());
+    return matchesCategory && matchesQuery;
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -160,6 +165,30 @@ export default function Dashboard() {
     }
   }
 
+  async function handleDelete(service: Servicio) {
+    if (deletingId || saving) return;
+    const confirmed = window.confirm(
+      `¿Seguro que deseas eliminar "${service.nombre}"?`,
+    );
+    if (!confirmed) return;
+
+    setFormError("");
+    setMessage("");
+    setDeletingId(service.id);
+
+    try {
+      await eliminarServicio(service.id);
+      setMessage("Servicio eliminado correctamente.");
+      reloadServices();
+    } catch (error) {
+      setLoadError(
+        error instanceof Error ? error.message : "No se pudo eliminar el servicio.",
+      );
+    } finally {
+      setDeletingId(undefined);
+    }
+  }
+
   async function handleLogout() {
     try {
       await signOut(auth);
@@ -206,18 +235,35 @@ export default function Dashboard() {
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6">
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-center">
-          <input
-            type="search"
-            aria-label="Buscar servicios"
-            placeholder="Buscar por nombre, categoría o ubicación..."
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className={`${fieldClass} w-full sm:w-80`}
-          />
+          <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="search"
+              aria-label="Buscar servicios"
+              placeholder="Buscar por nombre, categoría o ubicación..."
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className={`${fieldClass} w-full sm:w-72`}
+            />
+
+            <select
+              aria-label="Filtrar por categoría"
+              value={selectedCategory}
+              onChange={(event) => setSelectedCategory(event.target.value)}
+              className={`${fieldClass} w-full sm:w-56`}
+            >
+              <option value="">Todas las categorías</option>
+              {categoriasServicio.map((categoria) => (
+                <option key={categoria} value={categoria}>
+                  {categoria}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
             <span>
-              Total: <strong>{loading || loadError ? "—" : services.length}</strong>
+              Mostrando: <strong>{loading || loadError ? "—" : visibleServices.length}</strong> /{" "}
+              <strong>{loading || loadError ? "—" : services.length}</strong>
             </span>
             <span>
               Estado:{" "}
@@ -264,13 +310,24 @@ export default function Dashboard() {
                         ${service.tarifaBase}
                       </td>
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => openDrawer(service)}
-                          className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-800 hover:bg-gray-100 cursor-pointer"
-                        >
-                          Editar
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={deletingId === service.id}
+                            onClick={() => openDrawer(service)}
+                            className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-800 hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === service.id}
+                            onClick={() => void handleDelete(service)}
+                            className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                          >
+                            {deletingId === service.id ? "Eliminando…" : "Eliminar"}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

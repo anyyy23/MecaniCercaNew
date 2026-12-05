@@ -24,21 +24,26 @@ export type Servicio = DatosNuevoServicio & {
   id: string;
 };
 
+async function obtenerAutorizacionHeaders(): Promise<HeadersInit> {
+  const usuario = auth.currentUser;
+  if (!usuario) throw new Error("Inicia sesión nuevamente.");
+
+  const token = await getIdToken(usuario, true);
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+}
+
 async function enviarServicio(
   url: string,
   metodo: "POST" | "PUT",
   datos: DatosNuevoServicio,
 ): Promise<void> {
-  const usuario = auth.currentUser;
-  if (!usuario) throw new Error("Inicia sesión nuevamente.");
-
-  const token = await getIdToken(usuario, true);
+  const headers = await obtenerAutorizacionHeaders();
   const response = await fetch(url, {
     method: metodo,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    headers,
     body: JSON.stringify(datos),
   });
 
@@ -61,4 +66,21 @@ export async function actualizarServicio(
   datos: DatosNuevoServicio,
 ): Promise<void> {
   await enviarServicio(`/api/servicios/${id}`, "PUT", datos);
+}
+
+export async function eliminarServicio(id: string): Promise<void> {
+  const headers = await obtenerAutorizacionHeaders();
+  const response = await fetch(`/api/servicios/${id}`, {
+    method: "DELETE",
+    headers,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(
+      typeof error?.mensaje === "string"
+        ? error.mensaje
+        : "No se pudo eliminar el servicio.",
+    );
+  }
 }
