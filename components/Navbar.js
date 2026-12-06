@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function Navbar() {
   return (
-    <nav className="flex items-center justify-between px-8 py-4 bg-gray-50">
+    <nav className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4 bg-gray-50">
       <div className="flex items-center">
         <Image
           className="w-12 h-12 ml-5"
@@ -25,9 +25,9 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className="flex gap-6 text-blue-900 px-8 my-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-blue-900">
         <span className="flex items-center text-blue-950 bg-gray-200 rounded-full p-3">
-          <a href="#features">Características</a>
+          <a href="#features">Servicios</a>
 
           <svg className="w-6 h-6 text-red-500 mr-2 ml-2" viewBox="0 0 24 24">
             <path

@@ -204,8 +204,8 @@ export default function Dashboard() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2.5">
               <Image
@@ -235,7 +235,7 @@ export default function Dashboard() {
               onClick={() => openDrawer()}
               className="flex items-center gap-1.5 rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">add</span>
+              <span className="material-symbols-outlined text-base px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">add</span>
               Nuevo servicio
             </button>
 
@@ -244,7 +244,7 @@ export default function Dashboard() {
               onClick={() => void handleLogout()}
               className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-100 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">logout</span>
+              <span className="material-symbols-outlined text-base px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">logout</span>
               Cerrar sesión
             </button>
           </div>
@@ -503,7 +503,7 @@ export default function Dashboard() {
             </p>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={saving}
