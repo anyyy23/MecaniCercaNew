@@ -2,6 +2,30 @@
 import { useEffect, useState } from "react";
 import { categoriasServicio } from "@/app/dashboard/servicios";
 
+function calcularCoincidencia(service, serviceType, location) {
+  let score = 0;
+  const categoriaServicio = String(service.categoria ?? "").toLowerCase();
+  const ubicacionServicio = String(service.ubicacion ?? "").toLowerCase();
+
+  if (serviceType && service.categoria === serviceType) {
+    score += 10;
+  }
+
+  const palabrasUbicacion = location
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((palabra) => palabra.length >= 3);
+
+  for (const palabra of palabrasUbicacion) {
+    if (ubicacionServicio.includes(palabra)) {
+      score += 5;
+    }
+  }
+
+  return score;
+}
+
 export default function ServiceSelector() {
   const [vehicleType, setVehicleType] = useState("auto");
   const [serviceType, setServiceType] = useState("");
@@ -12,6 +36,7 @@ export default function ServiceSelector() {
   const [loadingServices, setLoadingServices] = useState(true);
   const [servicesError, setServicesError] = useState("");
   const [showResults, setShowResults] = useState(false);
+  const [formWarning, setFormWarning] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +81,14 @@ export default function ServiceSelector() {
     console.log("Datos listos para enviar al backend:", requestData);
 
     try {
+      if (!serviceType || !location.trim()) {
+        setFormWarning(
+          "Ingresa tu ubicación y selecciona una categoría para afinar mejor la búsqueda. Mientras tanto, te mostramos una opción disponible.",
+        );
+      } else {
+        setFormWarning("");
+      }
+
       setShowResults(true);
     } catch (error) {
       console.error("Error al procesar la búsqueda:", error);
@@ -167,6 +200,11 @@ export default function ServiceSelector() {
           <h3 className="text-base font-bold text-gray-900">
             Talleres y servicios disponibles
           </h3>
+          {formWarning && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
+              {formWarning}
+            </div>
+          )}
 
           {loadingServices ? (
             <p className="text-sm text-gray-500">Cargando servicios…</p>
@@ -174,20 +212,7 @@ export default function ServiceSelector() {
             <p className="text-sm text-red-600">{servicesError}</p>
           ) : (
             (() => {
-              const filtered = services.filter((item) => {
-                const matchesLocation =
-                  !location.trim() ||
-                  String(item.ubicacion ?? "")
-                    .toLowerCase()
-                    .includes(location.trim().toLowerCase());
-                const matchesService =
-                  !serviceType || item.categoria === serviceType;
-                return matchesLocation && matchesService;
-              });
-
-              const listToShow = filtered.length > 0 ? filtered : services;
-
-              if (listToShow.length === 0) {
+              if (services.length === 0) {
                 return (
                   <p className="text-sm text-gray-500">
                     Aún no hay servicios registrados. Agrega uno desde el dashboard.
@@ -195,51 +220,108 @@ export default function ServiceSelector() {
                 );
               }
 
-              return (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {listToShow.map((service) => {
-                    const cleanPhone = String(service.telefono ?? "").replace(
-                      /\D/g,
-                      "",
-                    );
-                    return (
-                      <div
-                        key={service.id}
-                        className="rounded-xl border border-gray-200 bg-gray-50 p-4 flex flex-col justify-between gap-3"
-                      >
-                        <div>
-                          <p className="font-bold text-gray-900">
-                            {service.nombre}
-                          </p>
-                          <p className="text-xs font-medium text-blue-900">
-                            {service.categoria} · ${service.tarifaBase} MXN
-                          </p>
-                          <p className="text-xs text-gray-600 mt-1">
-                            {service.ubicacion}
-                          </p>
-                        </div>
+              const ranked = [...services]
+                .map((service) => ({
+                  service,
+                  score: calcularCoincidencia(service, serviceType, location),
+                }))
+                .sort((a, b) => b.score - a.score);
 
-                        {cleanPhone && (
-                          <div className="flex gap-2">
-                            <a
-                              href={`tel:${cleanPhone}`}
-                              className="rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
-                            >
-                              Llamar
-                            </a>
-                            <a
-                              href={`https://wa.me/52${cleanPhone}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                            >
-                              WhatsApp
-                            </a>
-                          </div>
-                        )}
+              const [bestMatch, ...restMatches] = ranked;
+              const bestPhone = String(bestMatch.service.telefono ?? "").replace(
+                /\D/g,
+                "",
+              );
+
+              return (
+                <div className="space-y-4">
+                  <div className="rounded-xl border-2 border-blue-900 bg-blue-50/60 p-4 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <span className="rounded-full bg-blue-900 px-3 py-0.5 text-xs font-semibold text-white">
+                        Opción más cercana / recomendada
+                      </span>
+                      <span className="text-xs font-medium text-gray-600">
+                        Vehículo: {vehicleType === "moto" ? "Motocicleta" : "Auto / Camioneta"}
+                      </span>
+                    </div>
+
+                    <p className="text-base font-bold text-gray-900">
+                      {bestMatch.service.nombre}
+                    </p>
+                    <p className="text-xs font-semibold text-blue-900 mt-0.5">
+                      {bestMatch.service.categoria} · ${bestMatch.service.tarifaBase} MXN
+                    </p>
+                    <p className="text-xs text-gray-700 mt-1">
+                      Ubicación: {bestMatch.service.ubicacion}
+                    </p>
+
+                    {bestPhone && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <a
+                          href={`tel:${bestPhone}`}
+                          className="rounded-lg bg-blue-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+                        >
+                          Llamar
+                        </a>
+                        <a
+                          href={`https://wa.me/52${bestPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg border border-emerald-600 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                        >
+                          WhatsApp
+                        </a>
                       </div>
-                    );
-                  })}
+                    )}
+                  </div>
+
+                  {restMatches.length > 0 && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {restMatches.map(({ service }) => {
+                        const cleanPhone = String(service.telefono ?? "").replace(
+                          /\D/g,
+                          "",
+                        );
+                        return (
+                          <div
+                            key={service.id}
+                            className="rounded-xl border border-gray-200 bg-gray-50 p-4 flex flex-col justify-between gap-3"
+                          >
+                            <div>
+                              <p className="font-bold text-gray-900">
+                                {service.nombre}
+                              </p>
+                              <p className="text-xs font-medium text-blue-900">
+                                {service.categoria} · ${service.tarifaBase} MXN
+                              </p>
+                              <p className="text-xs text-gray-600 mt-1">
+                                {service.ubicacion}
+                              </p>
+                            </div>
+
+                            {cleanPhone && (
+                              <div className="flex gap-2">
+                                <a
+                                  href={`tel:${cleanPhone}`}
+                                  className="rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+                                >
+                                  Llamar
+                                </a>
+                                <a
+                                  href={`https://wa.me/52${cleanPhone}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                                >
+                                  WhatsApp
+                                </a>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               );
             })()

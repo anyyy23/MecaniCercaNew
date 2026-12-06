@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import EmergencyModal from "@/components/EmergencyModal";
+import NavbarAuthButton from "@/components/NavbarAuthButton";
 export default function Navbar() {
   return (
     <nav className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4 bg-gray-50">
@@ -51,13 +52,7 @@ export default function Navbar() {
         */}
         <EmergencyModal/>
 
-        <Link
-          href="/login"
-          className="flex items-center text-blue-950 bg-gray-200 rounded-full p-3"
-        >
-          <span className="material-symbols-rounded">login</span>
-          Login
-        </Link>
+        <NavbarAuthButton />
       </div>
     </nav>
   );
