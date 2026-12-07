@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { auth } from "@/lib/firebaseConfig";
 import {
   createUserWithEmailAndPassword,
+  getIdTokenResult,
   signInWithEmailAndPassword,
   updateProfile,
 } from "firebase/auth";
@@ -52,25 +53,31 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (esRegistro) {
-        // Crear cuenta en Firebase
-        const resultado = await createUserWithEmailAndPassword(
-          auth,
-          email.trim(),
-          password,
-        );
+      // Crear cuenta en Firebase
+      const resultado = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
 
-        // Guardar nombre del usuario
-        await updateProfile(resultado.user, {
-          displayName: name.trim(),
-        });
+      // Guardar nombre del usuario
+      await updateProfile(resultado.user, {
+        displayName: name.trim(),
+      });
 
-        console.log("Usuario registrado correctamente:", resultado.user.uid);
-      } else {
-        // Iniciar sesión en Firebase
-        await signInWithEmailAndPassword(auth, email.trim(), password);
-      }
+      console.log("Usuario registrado correctamente:", resultado.user.uid);
+      router.replace("/proximamente");
+    } else {
+      const resultado = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
+      const tokenResult = await getIdTokenResult(resultado.user);
+      const isAdmin = Boolean(tokenResult.claims.admin);
 
-      router.replace("/dashboard");
+      router.replace(isAdmin ? "/dashboard" : "/proximamente");
+    }
     } catch (error) {
       console.error("Error de Firebase Auth:", error);
 
