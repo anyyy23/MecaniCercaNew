@@ -29,7 +29,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const labelClass = "block text-sm font-medium text-on-surface-variant";
+  const labelClass = "block text-sm font-medium text-white";
 
   const inputClass =
     "w-full rounded-lg border border-gray-400 bg-surface-container-lowest px-4 py-3 text-sm text-gray-900 text-on-surface placeholder-gray-400 outline-none transition focus:border-primary focus:ring-2 focus:ring-border-blue-500 focus:ring-blue-200 bg-white";
@@ -53,31 +53,31 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (esRegistro) {
-      // Crear cuenta en Firebase
-      const resultado = await createUserWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password,
-      );
+        // Crear cuenta en Firebase
+        const resultado = await createUserWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password,
+        );
 
-      // Guardar nombre del usuario
-      await updateProfile(resultado.user, {
-        displayName: name.trim(),
-      });
+        // Guardar nombre del usuario
+        await updateProfile(resultado.user, {
+          displayName: name.trim(),
+        });
 
-      console.log("Usuario registrado correctamente:", resultado.user.uid);
-      router.replace("/proximamente");
-    } else {
-      const resultado = await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password,
-      );
-      const tokenResult = await getIdTokenResult(resultado.user);
-      const isAdmin = Boolean(tokenResult.claims.admin);
+        console.log("Usuario registrado correctamente:", resultado.user.uid);
+        router.replace("/proximamente");
+      } else {
+        const resultado = await signInWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password,
+        );
+        const tokenResult = await getIdTokenResult(resultado.user);
+        const isAdmin = Boolean(tokenResult.claims.admin);
 
-      router.replace(isAdmin ? "/dashboard" : "/proximamente");
-    }
+        router.replace(isAdmin ? "/dashboard" : "/proximamente");
+      }
     } catch (error) {
       console.error("Error de Firebase Auth:", error);
 
@@ -252,9 +252,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             className="h-4 w-4 rounded accent-primary"
           />
 
-          <span className="text-sm text-on-surface-variant">
-            Mantener sesión activa
-          </span>
+          <span className="text-sm text-white">Mantener sesión activa</span>
         </label>
       )}
 
@@ -268,7 +266,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-3 font-semibold text-on-primary hover:opacity-90 transition cursor-pointer disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-3 font-semibold text-white hover:opacity-90 transition cursor-pointer disabled:opacity-50"
       >
         <span>
           {loading
@@ -284,7 +282,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       </button>
 
       {!esRegistro && (
-        <p className="text-center text-sm text-on-surface-variant">
+        <p className="text-center text-sm text-white">
           ¿No tienes cuenta?{" "}
           <Link
             href="/signup"
