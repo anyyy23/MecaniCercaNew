@@ -31,7 +31,7 @@ export default function Footer() {
                     <span className="text-xs uppercase tracking-wider font-bold text-blue-300">
                         Navegación
                     </span>
-                    <a href="#features" className="hover:text-orange-400">Características</a>
+                    <a href="#features" className="hover:text-orange-400">Servicios</a>
                     <a href="#about" className="hover:text-orange-400">Nosotros</a>
                     <a href="#emergency" className="hover:text-orange-400">Emergencia 911</a>
                 </div>
